@@ -74,3 +74,71 @@ RESET ROLE;
   that database, not `docker compose down -v` (which would erase other chapters' data).
 - `NOT NULL` added on `status`, `visibility`, `author_id`, `content` (a CHECK on a
   nullable column lets NULL through); defaults `status='active'`, `visibility='public'`.
+
+## Entity-relationship diagram
+
+```mermaid
+erDiagram
+    users ||--o| profiles : "has (1:1)"
+    users ||--o{ posts : writes
+    users ||--o{ comments : writes
+    users ||--o{ likes : gives
+    users ||--o{ follows : "follower_id"
+    users ||--o{ follows : "followed_id"
+    posts ||--o{ comments : has
+    posts ||--o{ likes : receives
+    posts ||--o{ post_hashtags : tagged
+    hashtags ||--o{ post_hashtags : used_in
+
+    users {
+        bigint user_id PK
+        varchar username UK
+        varchar email UK
+        text password_hash
+        varchar status
+        timestamptz created_at
+    }
+    profiles {
+        bigint profile_id PK
+        bigint user_id FK
+        text full_name
+        text bio
+        geo_location location
+        text_array interests
+    }
+    posts {
+        bigint post_id PK
+        bigint author_id FK
+        text content
+        varchar visibility
+        timestamptz created_at
+        int like_count
+    }
+    comments {
+        bigint comment_id PK
+        bigint post_id FK
+        bigint user_id FK
+        text content
+        timestamptz created_at
+    }
+    likes {
+        bigint user_id PK, FK
+        bigint post_id PK, FK
+        timestamptz created_at
+    }
+    follows {
+        bigint follower_id PK, FK
+        bigint followed_id PK, FK
+        timestamptz created_at
+    }
+    hashtags {
+        bigint hashtag_id PK
+        varchar name UK
+    }
+    post_hashtags {
+        bigint post_id PK, FK
+        bigint hashtag_id PK, FK
+    }
+```
+
+`follows.follower_id -> follows.followed_id` means "follower FOLLOWS followed".
