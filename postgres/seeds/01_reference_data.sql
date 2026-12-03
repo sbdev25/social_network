@@ -88,7 +88,7 @@ INSERT INTO comments (comment_id, post_id, user_id, content, created_at) OVERRID
 -- Likes go through the normal INSERT path so the trigger maintains like_count.
 INSERT INTO likes (user_id, post_id, created_at) VALUES
   (2, 1, '2026-01-10 13:00:00+00'), (3, 1, '2026-01-10 13:05:00+00'), (4, 1, '2026-01-10 13:10:00+00'),
-  (2, 2, '2026-01-11 13:00:00+00'),
+  (4, 2, '2026-01-11 13:00:00+00'),
   (1, 4, '2026-01-13 13:00:00+00'), (3, 4, '2026-01-13 13:05:00+00'),
   (1, 6, '2026-01-15 13:00:00+00'), (2, 6, '2026-01-15 13:05:00+00'),
   (4, 6, '2026-01-15 13:10:00+00'), (5, 6, '2026-01-15 13:15:00+00'),

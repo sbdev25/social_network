@@ -121,8 +121,8 @@ BEGIN
     PERFORM pg_temp.expect_text('C6 public post, stranger',            can_view_post(3, 1)::TEXT,   'true');
     PERFORM pg_temp.expect_text('C7 own private post',                 can_view_post(1, 3)::TEXT,   'true');
     PERFORM pg_temp.expect_text('C8 other''s private post',            can_view_post(2, 3)::TEXT,   'false');
-    PERFORM pg_temp.expect_text('C9 follower on followers-only (bob follows alice)',
-                                                                       can_view_post(2, 2)::TEXT,   'true');
+    PERFORM pg_temp.expect_text('C9 follower on followers-only (dave follows alice)',
+                                                                       can_view_post(4, 2)::TEXT,   'true');
     PERFORM pg_temp.expect_text('C10 non-follower on followers-only (carol)',
                                                                        can_view_post(3, 2)::TEXT,   'false');
     PERFORM pg_temp.expect_text('C11 nonexistent post',                can_view_post(1, 999)::TEXT, 'false');
