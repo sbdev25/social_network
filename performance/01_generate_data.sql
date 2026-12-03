@@ -1,13 +1,17 @@
 -- 01_generate_data.sql  (Member 2)  -- run as OWNER (student) on a FRESH socialnet DB
 -- Load order: users -> profiles -> follows -> posts -> hashtags -> post_hashtags -> comments -> likes
+-- Scale: 10,000 users, ~100k follows, 1,000,000 posts, 1,500,000 comments, ~300k post_hashtags, ~500k likes.
+-- Only GENERATED users (username gen_user_%) act as authors, commenters, likers and followers,
+-- so the hand-written seed rows of Member 1 are never touched.
 \set ON_ERROR_STOP on
+\timing on
 SELECT setseed(0.42);   -- reproducible: seed recorded here
 
 BEGIN;
 
 DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM users WHERE username LIKE 'gen\_user\_%') THEN
-    RAISE EXCEPTION 'Generated data already present. Rebuild with docker compose down -v first.';
+    RAISE EXCEPTION 'Generated data already present. Rebuild the database first (scripts\rebuild.ps1).';
   END IF;
 END $$;
 
@@ -20,10 +24,12 @@ FROM (SELECT g, random() AS r,
              TIMESTAMPTZ '2024-01-01 00:00:00+00' + random()*INTERVAL '365 days' AS ts
       FROM generate_series(1,10000) g) s;
 
--- Real IDs of ACTIVE users (never assume IDs start at 1). rn = dense 1..N for random picks.
+-- Real IDs of ACTIVE GENERATED users only (never assume IDs start at 1).
+-- rn = dense 1..N for random picks.
 CREATE TEMP TABLE gen_users AS
   SELECT row_number() OVER (ORDER BY user_id)::int AS rn, user_id
-  FROM users WHERE status = 'active' AND username LIKE 'gen\_user\_%';  -- seed users (alice...) stay untouched
+  FROM users
+  WHERE status = 'active' AND username LIKE 'gen\_user\_%';
 ALTER TABLE gen_users ADD PRIMARY KEY (rn);
 
 -- 2) PROFILES (one per user lacking one). 'photography' in ~12% (vocab excludes it)
@@ -60,7 +66,7 @@ JOIN gen_users a ON a.rn = p.fr
 JOIN gen_users b ON b.rn = p.fd
 ON CONFLICT DO NOTHING;
 
--- 4) POSTS (200,000; skewed authors so some authors have many posts)
+-- 4) POSTS (1,000,000; skewed authors so some authors have many posts)
 INSERT INTO posts(author_id, content, visibility, created_at)
 SELECT u.user_id, 'Generated post '||g||' '||md5(g::text),
        CASE WHEN r < 0.70 THEN 'public' WHEN r < 0.90 THEN 'followers' ELSE 'private' END,
@@ -68,13 +74,14 @@ SELECT u.user_id, 'Generated post '||g||' '||md5(g::text),
 FROM (
   SELECT g, 1+floor(power(random(),1.5)*n)::int AS rn, random() AS r,
          TIMESTAMPTZ '2025-01-01 00:00:00+00' + random()*INTERVAL '600 days' AS ts
-  FROM generate_series(1,200000) g, (SELECT count(*) AS n FROM gen_users) c
+  FROM generate_series(1,1000000) g, (SELECT count(*) AS n FROM gen_users) c
 ) s JOIN gen_users u ON u.rn = s.rn;
 
+-- Only posts written by generated users (seed posts are excluded)
 CREATE TEMP TABLE gen_posts AS
   SELECT row_number() OVER (ORDER BY p.post_id)::int AS rn, p.post_id
   FROM posts p JOIN users u ON u.user_id = p.author_id
-  WHERE u.username LIKE 'gen\_user\_%';   -- generated posts only: seed posts keep their seed comments/likes
+  WHERE u.username LIKE 'gen\_user\_%';
 ALTER TABLE gen_posts ADD PRIMARY KEY (rn);
 
 -- 5) HASHTAGS (500) and POST_HASHTAGS (~300,000)
@@ -98,13 +105,13 @@ FROM (
 ) s JOIN gen_posts p ON p.rn = s.pr JOIN gen_tags t ON t.rn = s.tr
 ON CONFLICT DO NOTHING;
 
--- 6) COMMENTS (300,000; skewed toward low-rn posts so some posts are 'hot')
+-- 6) COMMENTS (1,500,000; skewed toward low-rn posts so some posts are 'hot')
 INSERT INTO comments(post_id, user_id, content, created_at)
 SELECT p.post_id, u.user_id, 'Generated comment '||g||' '||md5(g::text), ts
 FROM (
   SELECT g, 1+floor(power(random(),2)*np)::int AS pr, 1+floor(random()*nu)::int AS ur,
          TIMESTAMPTZ '2025-01-01 00:00:00+00' + random()*INTERVAL '600 days' AS ts
-  FROM generate_series(1,300000) g,
+  FROM generate_series(1,1500000) g,
        (SELECT count(*) AS np FROM gen_posts) a, (SELECT count(*) AS nu FROM gen_users) b
 ) s JOIN gen_posts p ON p.rn = s.pr JOIN gen_users u ON u.rn = s.ur;
 
@@ -134,8 +141,10 @@ ALTER TABLE likes ENABLE TRIGGER USER;
 
 COMMIT;
 
+-- The materialized view must be refreshed after the bulk load
 REFRESH MATERIALIZED VIEW user_engagement_summary;
 
+-- Fresh statistics so the planner has accurate estimates before the baseline plans
 VACUUM (ANALYZE) users; VACUUM (ANALYZE) profiles; VACUUM (ANALYZE) posts;
 VACUUM (ANALYZE) comments; VACUUM (ANALYZE) likes; VACUUM (ANALYZE) follows;
 VACUUM (ANALYZE) hashtags; VACUUM (ANALYZE) post_hashtags;

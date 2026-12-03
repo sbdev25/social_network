@@ -13,45 +13,45 @@
 \endif
 ANALYZE;
 
-\echo === B1 run 1 ===
+\qecho === B1 run 1 ===
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT post_id, author_id, created_at, content FROM posts WHERE author_id = :author_id
 ORDER BY created_at DESC LIMIT 30;
 
-\echo === B1 run 2 ===
+\qecho === B1 run 2 ===
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT post_id, author_id, created_at, content FROM posts WHERE author_id = :author_id
 ORDER BY created_at DESC LIMIT 30;
 
-\echo === B1 run 3 ===
+\qecho === B1 run 3 ===
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT post_id, author_id, created_at, content FROM posts WHERE author_id = :author_id
 ORDER BY created_at DESC LIMIT 30;
 
-\echo === B2 run 1 ===
+\qecho === B2 run 1 ===
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT comment_id, user_id, created_at, content FROM comments WHERE post_id = :post_id
 ORDER BY created_at DESC LIMIT 50;
 
-\echo === B2 run 2 ===
+\qecho === B2 run 2 ===
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT comment_id, user_id, created_at, content FROM comments WHERE post_id = :post_id
 ORDER BY created_at DESC LIMIT 50;
 
-\echo === B2 run 3 ===
+\qecho === B2 run 3 ===
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT comment_id, user_id, created_at, content FROM comments WHERE post_id = :post_id
 ORDER BY created_at DESC LIMIT 50;
 
-\echo === B3 run 1 ===
+\qecho === B3 run 1 ===
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT user_id, full_name FROM profiles WHERE interests @> ARRAY['photography']::text[];
 
-\echo === B3 run 2 ===
+\qecho === B3 run 2 ===
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT user_id, full_name FROM profiles WHERE interests @> ARRAY['photography']::text[];
 
-\echo === B3 run 3 ===
+\qecho === B3 run 3 ===
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT user_id, full_name FROM profiles WHERE interests @> ARRAY['photography']::text[];
 

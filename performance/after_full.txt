@@ -1,0 +1,141 @@
+ANALYZE
+=== B1 run 1 ===
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..115.99 rows=30 width=78) (actual time=0.167..0.981 rows=30.00 loops=1)
+   Buffers: shared hit=9 read=27
+   ->  Index Scan using idx_posts_author_created on posts  (cost=0.42..7832.00 rows=2033 width=78) (actual time=0.166..0.974 rows=30.00 loops=1)
+         Index Cond: (author_id = 37)
+         Index Searches: 1
+         Buffers: shared hit=9 read=27
+ Planning:
+   Buffers: shared hit=44 read=2
+ Planning Time: 0.410 ms
+ Execution Time: 1.014 ms
+(10 rows)
+
+=== B1 run 2 ===
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..115.99 rows=30 width=78) (actual time=0.013..0.041 rows=30.00 loops=1)
+   Buffers: shared hit=33
+   ->  Index Scan using idx_posts_author_created on posts  (cost=0.42..7832.00 rows=2033 width=78) (actual time=0.013..0.039 rows=30.00 loops=1)
+         Index Cond: (author_id = 37)
+         Index Searches: 1
+         Buffers: shared hit=33
+ Planning Time: 0.063 ms
+ Execution Time: 0.049 ms
+(8 rows)
+
+=== B1 run 3 ===
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.42..115.99 rows=30 width=78) (actual time=0.009..0.029 rows=30.00 loops=1)
+   Buffers: shared hit=33
+   ->  Index Scan using idx_posts_author_created on posts  (cost=0.42..7832.00 rows=2033 width=78) (actual time=0.009..0.027 rows=30.00 loops=1)
+         Index Cond: (author_id = 37)
+         Index Searches: 1
+         Buffers: shared hit=33
+ Planning Time: 0.028 ms
+ Execution Time: 0.034 ms
+(8 rows)
+
+=== B2 run 1 ===
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..194.49 rows=50 width=82) (actual time=0.125..1.588 rows=50.00 loops=1)
+   Buffers: shared read=53
+   ->  Index Scan using idx_comments_post_created on comments  (cost=0.43..7180.80 rows=1850 width=82) (actual time=0.124..1.578 rows=50.00 loops=1)
+         Index Cond: (post_id = 31)
+         Index Searches: 1
+         Buffers: shared read=53
+ Planning:
+   Buffers: shared hit=20 read=1
+ Planning Time: 0.166 ms
+ Execution Time: 1.601 ms
+(10 rows)
+
+=== B2 run 2 ===
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..194.49 rows=50 width=82) (actual time=0.013..0.054 rows=50.00 loops=1)
+   Buffers: shared hit=53
+   ->  Index Scan using idx_comments_post_created on comments  (cost=0.43..7180.80 rows=1850 width=82) (actual time=0.013..0.051 rows=50.00 loops=1)
+         Index Cond: (post_id = 31)
+         Index Searches: 1
+         Buffers: shared hit=53
+ Planning Time: 0.045 ms
+ Execution Time: 0.063 ms
+(8 rows)
+
+=== B2 run 3 ===
+                                                                     QUERY PLAN                                                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..194.49 rows=50 width=82) (actual time=0.013..0.045 rows=50.00 loops=1)
+   Buffers: shared hit=53
+   ->  Index Scan using idx_comments_post_created on comments  (cost=0.43..7180.80 rows=1850 width=82) (actual time=0.012..0.041 rows=50.00 loops=1)
+         Index Cond: (post_id = 31)
+         Index Searches: 1
+         Buffers: shared hit=53
+ Planning Time: 0.040 ms
+ Execution Time: 0.054 ms
+(8 rows)
+
+=== B3 run 1 ===
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on profiles  (cost=14.91..198.11 rows=1216 width=17) (actual time=0.128..0.358 rows=1216.00 loops=1)
+   Recheck Cond: (interests @> '{photography}'::text[])
+   Heap Blocks: exact=168
+   Buffers: shared hit=171
+   ->  Bitmap Index Scan on idx_profiles_interests_gin  (cost=0.00..14.61 rows=1216 width=0) (actual time=0.106..0.106 rows=1216.00 loops=1)
+         Index Cond: (interests @> '{photography}'::text[])
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=24
+ Planning Time: 0.209 ms
+ Execution Time: 0.400 ms
+(12 rows)
+
+=== B3 run 2 ===
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on profiles  (cost=14.91..198.11 rows=1216 width=17) (actual time=0.084..0.347 rows=1216.00 loops=1)
+   Recheck Cond: (interests @> '{photography}'::text[])
+   Heap Blocks: exact=168
+   Buffers: shared hit=171
+   ->  Bitmap Index Scan on idx_profiles_interests_gin  (cost=0.00..14.61 rows=1216 width=0) (actual time=0.069..0.069 rows=1216.00 loops=1)
+         Index Cond: (interests @> '{photography}'::text[])
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=1
+ Planning Time: 0.031 ms
+ Execution Time: 0.385 ms
+(12 rows)
+
+=== B3 run 3 ===
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on profiles  (cost=14.91..198.11 rows=1216 width=17) (actual time=0.070..0.251 rows=1216.00 loops=1)
+   Recheck Cond: (interests @> '{photography}'::text[])
+   Heap Blocks: exact=168
+   Buffers: shared hit=171
+   ->  Bitmap Index Scan on idx_profiles_interests_gin  (cost=0.00..14.61 rows=1216 width=0) (actual time=0.058..0.059 rows=1216.00 loops=1)
+         Index Cond: (interests @> '{photography}'::text[])
+         Index Searches: 1
+         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=1
+ Planning Time: 0.031 ms
+ Execution Time: 0.288 ms
+(12 rows)
+
+ relname  | total_size 
+----------+------------
+ profiles | 1920 kB
+ posts    | 240 MB
+ comments | 258 MB
+(3 rows)
+

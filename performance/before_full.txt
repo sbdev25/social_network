@@ -1,0 +1,189 @@
+ANALYZE
+ indexrelname 
+--------------
+(0 rows)
+
+=== B1 run 1 ===
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=27555.18..27558.67 rows=30 width=78) (actual time=45.823..49.811 rows=30.00 loops=1)
+   Buffers: shared hit=1837 read=19562
+   ->  Gather Merge  (cost=27555.18..27780.19 rows=1932 width=78) (actual time=45.821..49.805 rows=30.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=1837 read=19562
+         ->  Sort  (cost=26555.16..26557.17 rows=805 width=78) (actual time=40.942..40.945 rows=23.33 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 32kB
+               Buffers: shared hit=1837 read=19562
+               Worker 0:  Sort Method: top-N heapsort  Memory: 31kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 32kB
+               ->  Parallel Seq Scan on posts  (cost=0.00..26531.38 rows=805 width=78) (actual time=2.175..40.397 rows=770.00 loops=3)
+                     Filter: (author_id = 37)
+                     Rows Removed by Filter: 332566
+                     Buffers: shared hit=1761 read=19562
+ Planning:
+   Buffers: shared hit=43
+ Planning Time: 0.238 ms
+ Execution Time: 49.903 ms
+(20 rows)
+
+=== B1 run 2 ===
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=27555.18..27558.67 rows=30 width=78) (actual time=41.535..45.640 rows=30.00 loops=1)
+   Buffers: shared hit=2119 read=19280
+   ->  Gather Merge  (cost=27555.18..27780.19 rows=1932 width=78) (actual time=41.534..45.635 rows=30.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=2119 read=19280
+         ->  Sort  (cost=26555.16..26557.17 rows=805 width=78) (actual time=37.901..37.904 rows=24.33 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 32kB
+               Buffers: shared hit=2119 read=19280
+               Worker 0:  Sort Method: top-N heapsort  Memory: 32kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 31kB
+               ->  Parallel Seq Scan on posts  (cost=0.00..26531.38 rows=805 width=78) (actual time=1.498..37.352 rows=770.00 loops=3)
+                     Filter: (author_id = 37)
+                     Rows Removed by Filter: 332566
+                     Buffers: shared hit=2043 read=19280
+ Planning Time: 0.074 ms
+ Execution Time: 45.670 ms
+(18 rows)
+
+=== B1 run 3 ===
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=27555.18..27558.67 rows=30 width=78) (actual time=38.438..41.919 rows=30.00 loops=1)
+   Buffers: shared hit=2401 read=18998
+   ->  Gather Merge  (cost=27555.18..27780.19 rows=1932 width=78) (actual time=38.436..41.915 rows=30.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=2401 read=18998
+         ->  Sort  (cost=26555.16..26557.17 rows=805 width=78) (actual time=34.656..34.660 rows=23.67 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 32kB
+               Buffers: shared hit=2401 read=18998
+               Worker 0:  Sort Method: top-N heapsort  Memory: 31kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 31kB
+               ->  Parallel Seq Scan on posts  (cost=0.00..26531.38 rows=805 width=78) (actual time=1.464..34.114 rows=770.00 loops=3)
+                     Filter: (author_id = 37)
+                     Rows Removed by Filter: 332566
+                     Buffers: shared hit=2325 read=18998
+ Planning Time: 0.070 ms
+ Execution Time: 41.943 ms
+(18 rows)
+
+=== B2 run 1 ===
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=31900.32..31906.14 rows=50 width=82) (actual time=53.375..55.959 rows=50.00 loops=1)
+   Buffers: shared hit=8999 read=14144
+   ->  Gather Merge  (cost=31900.32..32075.02 rows=1500 width=82) (actual time=53.374..55.953 rows=50.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=8999 read=14144
+         ->  Sort  (cost=30900.29..30901.86 rows=625 width=82) (actual time=50.245..50.250 rows=38.33 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 36kB
+               Buffers: shared hit=8999 read=14144
+               Worker 0:  Sort Method: top-N heapsort  Memory: 36kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 36kB
+               ->  Parallel Seq Scan on comments  (cost=0.00..30879.53 rows=625 width=82) (actual time=21.386..49.997 rows=504.00 loops=3)
+                     Filter: (post_id = 31)
+                     Rows Removed by Filter: 499498
+                     Buffers: shared hit=8923 read=14144
+ Planning:
+   Buffers: shared hit=20 read=1
+ Planning Time: 0.212 ms
+ Execution Time: 55.986 ms
+(20 rows)
+
+=== B2 run 2 ===
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=31900.32..31906.14 rows=50 width=82) (actual time=47.059..49.051 rows=50.00 loops=1)
+   Buffers: shared hit=9281 read=13862 written=4
+   ->  Gather Merge  (cost=31900.32..32075.02 rows=1500 width=82) (actual time=47.057..49.043 rows=50.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=9281 read=13862 written=4
+         ->  Sort  (cost=30900.29..30901.86 rows=625 width=82) (actual time=43.621..43.628 rows=39.33 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 35kB
+               Buffers: shared hit=9281 read=13862 written=4
+               Worker 0:  Sort Method: top-N heapsort  Memory: 36kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 37kB
+               ->  Parallel Seq Scan on comments  (cost=0.00..30879.53 rows=625 width=82) (actual time=23.330..43.279 rows=504.00 loops=3)
+                     Filter: (post_id = 31)
+                     Rows Removed by Filter: 499498
+                     Buffers: shared hit=9205 read=13862 written=4
+ Planning Time: 0.072 ms
+ Execution Time: 49.078 ms
+(18 rows)
+
+=== B2 run 3 ===
+                                                                QUERY PLAN                                                                 
+-------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=31900.32..31906.14 rows=50 width=82) (actual time=46.537..48.616 rows=50.00 loops=1)
+   Buffers: shared hit=9563 read=13580 written=2
+   ->  Gather Merge  (cost=31900.32..32075.02 rows=1500 width=82) (actual time=46.535..48.610 rows=50.00 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=9563 read=13580 written=2
+         ->  Sort  (cost=30900.29..30901.86 rows=625 width=82) (actual time=43.446..43.452 rows=40.67 loops=3)
+               Sort Key: created_at DESC
+               Sort Method: top-N heapsort  Memory: 36kB
+               Buffers: shared hit=9563 read=13580 written=2
+               Worker 0:  Sort Method: top-N heapsort  Memory: 36kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 36kB
+               ->  Parallel Seq Scan on comments  (cost=0.00..30879.53 rows=625 width=82) (actual time=24.671..43.175 rows=504.00 loops=3)
+                     Filter: (post_id = 31)
+                     Rows Removed by Filter: 499498
+                     Buffers: shared hit=9487 read=13580 written=2
+ Planning Time: 0.066 ms
+ Execution Time: 48.641 ms
+(18 rows)
+
+=== B3 run 1 ===
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Seq Scan on profiles  (cost=0.00..293.10 rows=1216 width=17) (actual time=0.029..1.737 rows=1216.00 loops=1)
+   Filter: (interests @> '{photography}'::text[])
+   Rows Removed by Filter: 8792
+   Buffers: shared hit=168
+ Planning:
+   Buffers: shared hit=13 read=2
+ Planning Time: 0.299 ms
+ Execution Time: 1.808 ms
+(8 rows)
+
+=== B3 run 2 ===
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Seq Scan on profiles  (cost=0.00..293.10 rows=1216 width=17) (actual time=0.006..1.751 rows=1216.00 loops=1)
+   Filter: (interests @> '{photography}'::text[])
+   Rows Removed by Filter: 8792
+   Buffers: shared hit=168
+ Planning Time: 0.038 ms
+ Execution Time: 1.802 ms
+(6 rows)
+
+=== B3 run 3 ===
+                                                  QUERY PLAN                                                  
+--------------------------------------------------------------------------------------------------------------
+ Seq Scan on profiles  (cost=0.00..293.10 rows=1216 width=17) (actual time=0.008..1.859 rows=1216.00 loops=1)
+   Filter: (interests @> '{photography}'::text[])
+   Rows Removed by Filter: 8792
+   Buffers: shared hit=168
+ Planning Time: 0.045 ms
+ Execution Time: 1.909 ms
+(6 rows)
+
+ relname  | total_size 
+----------+------------
+ profiles | 1864 kB
+ posts    | 210 MB
+ comments | 212 MB
+(3 rows)
+
