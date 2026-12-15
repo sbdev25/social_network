@@ -15,7 +15,8 @@ MATCH (me:User {user_id: $userId})-[:FOLLOWS]->(common:User)<-[:FOLLOWS]-(other:
 WHERE other.user_id <> me.user_id
 RETURN other.user_id AS other_user_id, other.username AS other_username,
        collect(common.username) AS common_followees, count(common) AS shared_count
-ORDER BY shared_count DESC;
+ORDER BY shared_count DESC, other_username
+LIMIT 20;
 
 // Q4 (Soheib): Who should I follow? -> accounts followed by people I follow, excluding me and already-followed
 MATCH (me:User {user_id: $userId})-[:FOLLOWS]->(friend:User)-[:FOLLOWS]->(candidate:User)
